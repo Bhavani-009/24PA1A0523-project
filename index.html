@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Healthcare Appointment System</title>
+
+    <!-- CSS -->
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Arial;
+            background: #f4f7fb;
+            text-align: center;
+        }
+
+        header {
+            background: #2b7cff;
+            color: white;
+            padding: 15px;
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            width: 320px;
+            border-radius: 12px;
+            box-shadow: 0px 5px 15px rgba(0,0,0,0.1);
+        }
+
+        input, select {
+            width: 90%;
+            padding: 10px;
+            margin: 8px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 95%;
+            padding: 12px;
+            background: #2b7cff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1a5edb;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            background: #e6f0ff;
+            padding: 10px;
+            margin: 5px;
+            border-radius: 6px;
+        }
+
+        #dashboard {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🏥 Healthcare Appointment System</h1>
+</header>
+
+<!-- LOGIN -->
+<div class="card" id="loginBox">
+    <h2>Signup</h2>
+    <input type="email" id="email" placeholder="Enter Email">
+    <input type="password" id="password" placeholder="Enter Password">
+    <button onclick="signup()">Signup</button>
+
+    <h3>OR</h3>
+
+    <h2>Login</h2>
+    <input type="email" id="loginEmail" placeholder="Enter Email">
+    <input type="password" id="loginPassword" placeholder="Enter Password">
+    <button onclick="login()">Login</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+
+<div class="container">
+
+<div class="card">
+    <h2>Book Appointment</h2>
+
+    <select id="location" onchange="loadHospitals()">
+        <option>Select Location</option>
+        <option>Hyderabad</option>
+        <option>Vijayawada</option>
+    </select>
+
+    <select id="hospital" onchange="loadDoctors()">
+        <option>Select Hospital</option>
+    </select>
+
+    <select id="specialist">
+        <option>Select Specialist</option>
+        <option>Cardiologist</option>
+        <option>Dermatologist</option>
+        <option>General</option>
+    </select>
+
+    <select id="doctor">
+        <option>Select Doctor</option>
+    </select>
+
+    <input type="date" id="date">
+    <input type="time" id="time">
+
+    <select id="reminder">
+        <option value="10000">Demo Reminder</option>
+        <option value="3600000">1 Hour Before</option>
+        <option value="86400000">1 Day Before</option>
+    </select>
+
+    <button onclick="book()">Book Appointment</button>
+</div>
+
+<div class="card">
+    <h2>Your Appointments</h2>
+    <ul id="list"></ul>
+</div>
+
+</div>
+
+</div>
+
+<!-- JAVASCRIPT -->
+<script>
+
+// LOGIN SYSTEM
+function signup() {
+    let email = document.getElementById("email").value;
+    let password = document.getElementById("password").value;
+
+    localStorage.setItem(email, password);
+    alert("Signup successful!");
+}
+
+function login() {
+    let email = document.getElementById("loginEmail").value;
+    let password = document.getElementById("loginPassword").value;
+
+    let stored = localStorage.getItem(email);
+
+    if (stored === password) {
+        alert("Login successful!");
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+    } else {
+        alert("Invalid login!");
+    }
+}
+
+// DATA
+const data = {
+    Hyderabad: {
+        "Apollo Hospital": ["Dr. Ramesh", "Dr. Priya"],
+        "Yashoda Hospital": ["Dr. Kumar", "Dr. Anil"]
+    },
+    Vijayawada: {
+        "Ramesh Hospital": ["Dr. Sita", "Dr. Ravi"],
+        "Andhra Hospital": ["Dr. Kiran", "Dr. Meena"]
+    }
+};
+
+// LOAD HOSPITALS
+function loadHospitals() {
+    let location = document.getElementById("location").value;
+    let hospital = document.getElementById("hospital");
+
+    hospital.innerHTML = "<option>Select Hospital</option>";
+
+    if (data[location]) {
+        for (let h in data[location]) {
+            let opt = document.createElement("option");
+            opt.text = h;
+            hospital.add(opt);
+        }
+    }
+}
+
+// LOAD DOCTORS
+function loadDoctors() {
+    let location = document.getElementById("location").value;
+    let hospital = document.getElementById("hospital").value;
+    let doctor = document.getElementById("doctor");
+
+    doctor.innerHTML = "<option>Select Doctor</option>";
+
+    let list = data[location][hospital];
+
+    list.forEach(d => {
+        let opt = document.createElement("option");
+        opt.text = d;
+        doctor.add(opt);
+    });
+}
+
+// BOOK APPOINTMENT
+function book() {
+
+    let doctor = document.getElementById("doctor").value;
+    let hospital = document.getElementById("hospital").value;
+    let location = document.getElementById("location").value;
+    let date = document.getElementById("date").value;
+    let reminder = document.getElementById("reminder").value;
+
+    if (doctor === "Select Doctor") {
+        alert("Select doctor!");
+        return;
+    }
+
+    let li = document.createElement("li");
+    li.innerText = doctor + " - " + hospital + " (" + location + ") on " + date;
+
+    document.getElementById("list").appendChild(li);
+
+    alert("Appointment Booked!");
+
+    // Notification
+    if (Notification.permission !== "granted") {
+        Notification.requestPermission();
+    }
+
+    setTimeout(() => {
+        new Notification("Reminder", {
+            body: "Appointment with " + doctor
+        });
+    }, reminder);
+}
+
+</script>
+
+</body>
+</html>
